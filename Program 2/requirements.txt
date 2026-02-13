@@ -1,0 +1,6 @@
+flask
+yt-dlp
+pydub
+moviepy
+ffmpeg-python
+gunicorn

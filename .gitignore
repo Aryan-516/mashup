@@ -1,0 +1,32 @@
+# Virtual Environments
+venv/
+venv2/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables
+.env
+
+# Generated folders (temporary files)
+downloads/
+output/
+zipped/
+
+# SQLite database (if added later)
+*.db
