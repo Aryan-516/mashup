@@ -11,9 +11,8 @@ app = Flask(__name__)
 # ----------------------------
 # CONFIGURE YOUR EMAIL HERE
 # ----------------------------
-SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
-APP_PASSWORD = os.environ.get("APP_PASSWORD")
-
+SENDER_EMAIL = "vansgarg55@gmail.com"
+APP_PASSWORD = "yqjnzlgyrnacpbnr"
 
 
 # ----------------------------
@@ -153,5 +152,4 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
-
+    app.run(debug=True)
