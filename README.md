@@ -4,7 +4,7 @@ This project is a simple web-based Song Mashup Generator built using Python and 
 
 ## 📌 What This Project Does
 
-- Takes singer name as input
+- Takes artist name as input
 - Downloads multiple songs from YouTube
 - Cuts the first few seconds from each song
 - Merges all clips into a single mashup
@@ -17,7 +17,7 @@ There are two parts in this repository:
 
 A command line tool where the user runs:
 
-python <rollnumber>.py "Singer Name" <Number of Videos> <Duration> <Output File>
+python <rollnumber>.py "Artist Name" <Number of Videos> <Duration> <Output File>
 
 Example:
 python 102303137.py "Yo Yo Honey Singh" 20 30 final.mp3
@@ -33,7 +33,7 @@ This will:
 
 A Flask web application where the user:
 
-1. Enters singer name
+1. Enters artist name
 2. Enters number of videos
 3. Enters duration
 4. Provides email address

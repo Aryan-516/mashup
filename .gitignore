@@ -24,6 +24,11 @@ Thumbs.db
 .env
 
 # Generated folders (temporary files)
+temp_downloads/
+temp_audio/
+results/
+mashups/
+archives/
 downloads/
 output/
 zipped/

@@ -18,14 +18,14 @@ APP_PASSWORD = "yqjnzlgyrnacpbnr"
 # ----------------------------
 # Download Videos
 # ----------------------------
-def download_videos(singer, num):
-    os.makedirs("downloads", exist_ok=True)
+def get_music(artist, num):
+    os.makedirs("temp_audio", exist_ok=True)
 
-    search_query = f"ytsearch{num}:{singer} songs"
+    search_query = f"ytsearch{num}:{artist} music"
 
     ydl_opts = {
         'format': 'bestaudio/best',
-        'outtmpl': 'downloads/%(title)s.%(ext)s',
+        'outtmpl': 'temp_audio/%(title)s.%(ext)s',
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
@@ -40,17 +40,17 @@ def download_videos(singer, num):
 # ----------------------------
 # Cut Audio
 # ----------------------------
-def cut_audio_files(duration):
+def extract_segments(duration):
     trimmed_files = []
 
-    for file in os.listdir("downloads"):
+    for file in os.listdir("temp_audio"):
         if file.endswith(".mp3"):
-            path = os.path.join("downloads", file)
+            path = os.path.join("temp_audio", file)
             audio = AudioSegment.from_mp3(path)
 
             trimmed = audio[:duration * 1000]
 
-            new_path = os.path.join("downloads", "cut_" + file)
+            new_path = os.path.join("temp_audio", "segment_" + file)
             trimmed.export(new_path, format="mp3")
 
             trimmed_files.append(new_path)
@@ -61,8 +61,8 @@ def cut_audio_files(duration):
 # ----------------------------
 # Merge
 # ----------------------------
-def merge_audios(files):
-    os.makedirs("output", exist_ok=True)
+def create_mashup(files):
+    os.makedirs("mashups", exist_ok=True)
 
     combined = AudioSegment.empty()
 
@@ -70,7 +70,7 @@ def merge_audios(files):
         audio = AudioSegment.from_mp3(file)
         combined += audio
 
-    final_path = os.path.join("output", "final.mp3")
+    final_path = os.path.join("mashups", "mashup.mp3")
     combined.export(final_path, format="mp3")
 
     return final_path
@@ -79,13 +79,13 @@ def merge_audios(files):
 # ----------------------------
 # Zip File
 # ----------------------------
-def zip_file(filepath):
-    os.makedirs("zipped", exist_ok=True)
+def compress_result(filepath):
+    os.makedirs("archives", exist_ok=True)
 
-    zip_path = "zipped/result.zip"
+    zip_path = "archives/mashup.zip"
 
     with zipfile.ZipFile(zip_path, 'w') as zipf:
-        zipf.write(filepath)
+        zipf.write(filepath, arcname="mashup.mp3")
 
     return zip_path
 
@@ -93,13 +93,13 @@ def zip_file(filepath):
 # ----------------------------
 # Send Email
 # ----------------------------
-def send_email(receiver_email, attachment_path):
+def email_result(receiver_email, attachment_path):
 
     msg = EmailMessage()
-    msg['Subject'] = "Your Mashup File"
+    msg['Subject'] = "Your Custom Mashup"
     msg['From'] = SENDER_EMAIL
     msg['To'] = receiver_email
-    msg.set_content("Your mashup file is attached. Enjoy!")
+    msg.set_content("Here's your personalized music mashup. Have fun listening!")
 
     with open(attachment_path, 'rb') as f:
         file_data = f.read()
@@ -107,7 +107,7 @@ def send_email(receiver_email, attachment_path):
     msg.add_attachment(file_data,
                        maintype='application',
                        subtype='zip',
-                       filename="mashup.zip")
+                       filename="custom_mashup.zip")
 
     with smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp:
         smtp.login(SENDER_EMAIL, APP_PASSWORD)
@@ -122,7 +122,7 @@ def home():
     message = ""
 
     if request.method == "POST":
-        singer = request.form["singer"]
+        artist = request.form["singer"]
         num = int(request.form["num"])
         duration = int(request.form["duration"])
         email = request.form["email"]
@@ -136,14 +136,14 @@ def home():
             return render_template("index.html", message=message)
 
         try:
-            download_videos(singer, num)
-            files = cut_audio_files(duration)
-            final_file = merge_audios(files)
-            zip_path = zip_file(final_file)
+            get_music(artist, num)
+            files = extract_segments(duration)
+            final_file = create_mashup(files)
+            zip_path = compress_result(final_file)
 
-            send_email(email, zip_path)
+            email_result(email, zip_path)
 
-            message = "Mashup created and sent successfully!"
+            message = "Mashup created and emailed successfully!"
 
         except Exception as e:
             message = f"Error: {str(e)}"
